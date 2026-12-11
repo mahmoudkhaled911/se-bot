@@ -16,6 +16,7 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.log("DB error:", err.message));
 
-app.listen(process.env.PORT || 5000, () =>
+if (!process.env.VERCEL) app.listen(process.env.PORT || 5000, () =>
   console.log("Server on port " + (process.env.PORT || 5000))
 );
+module.exports = app;
