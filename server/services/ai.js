@@ -22,7 +22,7 @@ Return ONLY valid JSON with this exact shape:
     { "name": "Book", "fields": [ { "name": "title", "type": "String" } ] }
   ]
 }
-Write SRS text in English. Mermaid code must be valid, no markdown fences.`;
+Field types must be one of: String, Number, Boolean, Date. Entity and field names in English camelCase. Write SRS text in English. Mermaid code must be valid, no markdown fences.`;
 
 async function generate(description, previous, change) {
   let prompt = "System description:\n" + description;

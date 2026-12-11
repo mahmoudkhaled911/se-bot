@@ -44,4 +44,16 @@ router.post("/:id/chat", async (req, res) => {
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
+const { build, zip, clean } = require("../services/generator");
+router.get("/:id/download", async (req, res) => {
+  try {
+    const project = await Project.findOne({ _id: req.params.id, owner: req.userId });
+    if (!project) return res.status(404).json({ msg: "Not found" });
+    const versions = await Version.find({ project: project._id }).sort("number");
+    const v = versions[+req.query.v] || versions[versions.length - 1];
+    res.attachment(clean(project.title) + ".zip");
+    zip(build(project, v), res);
+  } catch (e) { res.status(500).json({ msg: e.message }); }
+});
+
 module.exports = router;

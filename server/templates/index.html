@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><title>__TITLE__</title>
+<style>
+body{font-family:Segoe UI,sans-serif;background:#f1f5f9;margin:0}
+header{background:#4f46e5;color:#fff;padding:16px 24px}
+nav{display:flex;gap:8px;padding:12px 24px;background:#fff}
+nav button,form button{padding:8px 14px;border:0;border-radius:6px;background:#4f46e5;color:#fff;cursor:pointer}
+main{padding:24px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+input{padding:8px;border:1px solid #cbd5e1;border-radius:6px}
+table{width:100%;background:#fff;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+td button{background:#ef4444;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h2>__TITLE__</h2></header>
+<nav id="nav"></nav>
+<main><h3 id="title"></h3><form id="form"></form><table id="list"></table></main>
+<script>
+const E = __ENTITIES__;
+let cur = E[0];
+const $ = (s) => document.querySelector(s);
+const url = () => "/api/" + cur.name.toLowerCase();
+const inputType = (t) => t === "Number" ? "number" : t === "Date" ? "date" : t === "Boolean" ? "checkbox" : "text";
+$("#nav").innerHTML = E.map((e, i) => '<button data-i="' + i + '">' + e.name + "</button>").join("");
+$("#nav").onclick = (e) => { if (e.target.dataset.i) { cur = E[e.target.dataset.i]; render(); } };
+async function render() {
+  $("#title").textContent = cur.name;
+  $("#form").innerHTML = cur.fields.map((f) => '<input name="' + f.name + '" placeholder="' + f.name + '" type="' + inputType(f.type) + '">').join("") + "<button>Add</button>";
+  const rows = await (await fetch(url())).json();
+  $("#list").innerHTML = "<tr>" + cur.fields.map((f) => "<th>" + f.name + "</th>").join("") + "<th></th></tr>" +
+    rows.map((r) => "<tr>" + cur.fields.map((f) => "<td>" + (r[f.name] ?? "") + "</td>").join("") + '<td><button data-id="' + r._id + '">Delete</button></td></tr>').join("");
+}
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = {};
+  cur.fields.forEach((f) => { const el = e.target[f.name]; d[f.name] = f.type === "Boolean" ? el.checked : el.value; });
+  await fetch(url(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+  render();
+};
+$("#list").onclick = async (e) => {
+  if (e.target.dataset.id) { await fetch(url() + "/" + e.target.dataset.id, { method: "DELETE" }); render(); }
+};
+render();
+</script>
+</body>
+</html>
