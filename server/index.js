@@ -7,6 +7,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+let conn;
+app.use(async (req, res, next) => {
+  try {
+    conn = conn || mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 });
+    await conn;
+    next();
+  } catch (e) {
+    conn = null;
+    res.status(500).json({ msg: "DB: " + e.message });
+  }
+});
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/projects", require("./routes/projects"));
 app.get("/", (req, res) => res.send("SE-Bot API running"));
